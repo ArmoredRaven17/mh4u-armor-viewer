@@ -38,6 +38,9 @@ export async function loadPiece(rec, ctx){
     // the material's COLOUR TYPE (materials.json `ct`, .mrl record +0x18 bits 23-30): which of the
     // player's colours the game writes into its fMaterialStdAlbedoColor (applyColours below)
     mat.userData.ct = (rom && rom.m && rom.m.ct) || 0;
+    // THE DYE MASK's region (Settings: Dye mask; base material.js setDebug): the pigment's colour type, 3. uRegion only
+    // acts in the mask view here -- 4U's materials take no base tint (uAmt 0) and no darkening (uDark 0)
+    if (mat.userData.u && mat.userData.u.uRegion) mat.userData.u.uRegion.value = mat.userData.ct === 3 ? 1 : 0;
     // BSBlendAlpha BLENDS BY THE ALBEDO MAP'S ALPHA. material.js takes a map's alpha only where an MHGU
     // feature record says so, and 3DS materials carry none, so every blended material drew as a solid
     // quad: the face's makeup layers came out as white boxes (make03 is a quad whose texture region is

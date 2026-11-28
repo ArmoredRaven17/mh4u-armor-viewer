@@ -35,6 +35,7 @@ export function shadingDb(){ return DB; }
 
 // ---- the scene's lights, shared by every material ------------------------------------------------------------------
 const ON = { value: 0 };
+const MASK = { value: 0 };      // the Dye mask view is on: the base shader's mask shows, this layer steps aside
 const LIGHT = {
   u4LDir:   { value: new THREE.Vector3(0, 0, 1) },   // towards the light, world space (mDir)
   u4LDiff8: { value: new THREE.Vector3() },          // the light's DIFFUSE word, 0-255 per channel
@@ -64,6 +65,7 @@ export function setLightSet(ls){
 // ---- the switch -----------------------------------------------------------------------------------------------------
 const attached = new Set();
 export function shade4uOn(){ return ON.value > 0.5; }
+export function setMask4u(on){ MASK.value = on ? 1 : 0; }
 export function setShade4u(on){
   ON.value = on ? 1 : 0;
   // an additive material that binds no albedo is hidden on the generic path (it would add a flat colour); on the
@@ -163,7 +165,7 @@ export function attach4u(mat, ref, name, rom){
   if (!e || mat.userData.u4) return false;
   const k = e.k.map(rgba);
   const u = {
-    u4On: ON, ...LIGHT,
+    u4On: ON, u4Mask: MASK, ...LIGHT,
     u4K: { value: k.map(v => v.clone()) },
     u4Emis8: { value: new THREE.Vector3().fromArray(unpack(e.c[1])) },     // global ambient = emission (scene ambient 0)
     u4MDiff: { value: new THREE.Vector3().fromArray(unpack(e.c[2])) },     // 256 = 1.0
@@ -209,7 +211,7 @@ export function attach4u(mat, ref, name, rom){
     sh.fragmentShader = sh.fragmentShader
       .replace('void main() {',
         `varying vec3 v4uN; varying vec3 v4uV;
-         uniform float u4On; uniform vec3 u4LDir; uniform vec3 u4LDiff8; uniform vec3 u4LSpec8;
+         uniform float u4On; uniform float u4Mask; uniform vec3 u4LDir; uniform vec3 u4LDiff8; uniform vec3 u4LSpec8;
          uniform vec3 u4HDir; uniform vec3 u4HC; uniform vec3 u4HR;
          uniform vec4 u4K[ 6 ]; uniform vec3 u4Emis8; uniform vec3 u4MDiff; uniform vec3 u4MSpec0; uniform vec3 u4MSpec1;
          uniform sampler2D u4RR; uniform sampler2D u4FR; uniform sampler2D u4Ext; uniform float u4Opaque; uniform float u4Alt; uniform float u4Gen;
@@ -224,7 +226,7 @@ export function attach4u(mat, ref, name, rom){
          vec3 s4Reg( vec3 l8, vec3 m10 ){ return floor( l8 * m10 / 256.0 ) / 255.0; }
          void main() {`)
       .replace('#include <colorspace_fragment>',
-        `if ( u4On > 0.5 || u4Gen > 0.5 ) {
+        `if ( ( u4On > 0.5 || u4Gen > 0.5 ) && u4Mask < 0.5 ) {
            vec3 N = normalize( v4uN );
            vec3 V = normalize( v4uV );
            float fr = s4Lut( u4FR, abs( dot( N, V ) ) );

@@ -22,13 +22,13 @@ import * as THREE from 'three';
 import { createStage } from './base/render/stage.js';
 import { createFx } from './base/render/fx.js';
 import { initAssets, loadJson, loadGlb } from './base/render/assets.js';
-import { setBiasUnitsPerStep } from './base/render/material.js';
+import { setBiasUnitsPerStep, setDebug, allMats } from './base/render/material.js';
 import { loadMaterialsDb } from './base/render/materials-db.js';
 import { PoseDriver } from './base/render/pose.js';
 import { playerBone, gidBonesOf } from './base/render/skeleton.js';
 import { createFloorGrid } from './base/render/grid.js';
 import { loadPiece, applyParts, applyColours, releasePiece } from './render/piece.js';
-import { loadShading, setShade4u, setGlow4u, playClip4u, step4u, setGaugeLayer4u } from './render/shade4u.js';
+import { loadShading, setShade4u, setGlow4u, playClip4u, step4u, setGaugeLayer4u, setMask4u } from './render/shade4u.js';
 import * as adapter from './adapter.js';
 import { createLightingPanel } from './base/ui/lighting-panel.js';
 import { createEffectsPanel } from './base/ui/effects-panel.js';
@@ -480,26 +480,13 @@ function applyPigRows(pig, pigDev){
   pigPanel.applySlotDev(pigDev || [null, null, null, null, null]);
   readSlotPigments(); paintDyeable();
 }
-// THE DYE MASK: the pigment region (colour type 3) in magenta, every other material dimmed -- exact here, since the game
-// marks the region per material. The region also glows magenta, so a dark map still shows it; each material's own
-// emissive is kept and put back when the mask goes off.
+// THE DYE MASK (Settings), the shared base's view as GU's: every material in grey, its pigment region (colour type 3,
+// uRegion set in render/piece.js) in magenta -- exact here, since the game marks the region per material. It is a
+// shader switch on every material (setDebug), so turning it off leaves each material exactly as it was; the game
+// shading steps aside while it shows (setMask4u). A material built while it is on starts in it.
 const maskCb = document.getElementById('maskdbg');
-maskCb.title = 'Show which parts of each piece take its pigment: the pigment region in magenta, the rest dimmed';
-const MASK_ON = [255, 0, 255], MASK_OFF = [70, 70, 70];
-maskCb.onchange = () => applyAllColours();
-function dyeMask(root, on){
-  if (on) applyColours(root, { 1: MASK_OFF, 2: MASK_OFF, 3: MASK_ON, 4: MASK_OFF, 5: MASK_OFF, 6: MASK_OFF });
-  root.traverse(o => {
-    const m = (o.isMesh || o.isSkinnedMesh) && o.material;
-    if (!m) return;
-    if (on && m.color && !m.userData.ct) m.color.setRGB(MASK_OFF[0] / 255, MASK_OFF[1] / 255, MASK_OFF[2] / 255, THREE.SRGBColorSpace);
-    if (!m.emissive) return;
-    if (on){
-      if (!m.userData.maskEmissive) m.userData.maskEmissive = m.emissive.clone();
-      if (m.userData.ct === 3) m.emissive.setRGB(0.45, 0, 0.45); else m.emissive.setRGB(0, 0, 0);
-    } else if (m.userData.maskEmissive){ m.emissive.copy(m.userData.maskEmissive); delete m.userData.maskEmissive; }
-  });
-}
+maskCb.title = 'Show which parts of each piece take its pigment: the pigment region in magenta, the rest in grey';
+maskCb.onchange = () => { setDebug(allMats, maskCb.checked); setMask4u(maskCb.checked); };
 
 // WHICH UNIT TAKES WHICH COLOUR. The player data holds each colour as RGBA -- hair +0x3c, clothing +0x40, skin +0x44,
 // Features +0x48 -- and hands it to the colour-by-type setter 0xb0541c(unit, rgba, type): hair as type 1, skin as 2,
@@ -515,7 +502,6 @@ function applyAllColours(){
   if (mounted.hair) applyColours(mounted.hair, { 1: hair });
   if (mounted.face) applyColours(mounted.face, { 2: skin, 4: feat });
   for (const slot of SLOTS) if (mounted[slot]) applyColours(mounted[slot], { 2: skin, 3: pigmentOf(slot) });
-  for (const k of SLOTS.concat(['hair', 'face'])) if (mounted[k]) dyeMask(mounted[k], maskCb.checked);
 }
 
 // ---- mounting -----------------------------------------------------------------------------------------------------------
