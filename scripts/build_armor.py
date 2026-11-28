@@ -35,8 +35,9 @@ from mtlib import (glb_read, glb_write, merge_skins, flip_v, compact, joints_of,
 EXTRACT = mh4u.EXTRACT
 CONV = os.path.join(EXTRACT, 'conv')
 PL = os.path.join(CONV, 'player')
-TOOL = r'C:\MHGU-Extract\tools\reviltoolset\revil_toolset.exe'     # run read-only
+TOOL = r'F:\Monster Hunter Extractions\MHGU-Extract\tools\reviltoolset\revil_toolset.exe'     # run read-only
 REPO = os.path.dirname(HERE)
+UNUSED_ID = 10000                         # *Model rows: UNUSED_ID + model (records stop below 1000)
 GENDERS = ['m', 'f']                      # the game's order: gender 0 = m, 1 = f (char +0)
 SLOTS = ['helm', 'body', 'arm', 'wst', 'leg']
 N_FACE, N_HAIR = 16, 28
@@ -264,6 +265,24 @@ def build(docs, json_only):
                 row['ht'] = ht.get(r['id'], 'bg')       # the helm's own type, from its set (helm_types)
             rows.append(row)
         armor[slot] = rows
+    # ARMOUR NOT USED IN GAME (Raven, 2026-11-28: "Add all armors, mark armors not used in game with a * in their name
+    # so I can look at them"): every converted armour model no listed record or inner wear draws -- 250 (chest, arms,
+    # waist, legs; no helm) and waist 581 on the US cart (the only record naming waist 581, 848, is a DUMMY row). Each
+    # gets a row of its own named '*Model NNN', id UNUSED_ID + the model (clear of the game's record ids), no default
+    # pigment (no record gives one), `unused` = 1.
+    for slot in SLOTS:
+        listed = {g: {r[g] for r in armor[slot] if g in r['wear']} | set(inner_models(slot) or []) for g in GENDERS}
+        extra = {}
+        for key in mdl:
+            m = re.match(r'^([mf])/[mf]_%s(\d{3})$' % slot, key)
+            if m and int(m.group(2)) not in listed[m.group(1)]:
+                extra.setdefault(int(m.group(2)), set()).add(m.group(1))
+        for mid in sorted(extra):
+            gs = extra[mid]
+            armor[slot].append({'id': UNUSED_ID + mid, 'name': '*Model %d' % mid, 'm': mid if 'm' in gs else 0,
+                                'f': mid if 'f' in gs else 0, 'wear': ''.join(g for g in GENDERS if g in gs) + 'bg',
+                                'pig': None, 'rar': 0, 'unused': 1})
+            notes.append('%s model %d: on the cart, used by no record -> *Model %d' % (slot, mid, mid))
     pieces = {}
     for g in GENDERS:
         for slot in SLOTS:
@@ -305,7 +324,7 @@ def build(docs, json_only):
                  'at [0xf588d8 + 4 * item type] (types 1-5 = chest, arms, waist, legs, head). `m`/`f` = the model '
                  'each gender draws (record +0 / +2, READ at 0x2f4108); `wear` = record +4: m, f, b = Blademaster, '
                  'g = Gunner; `pig` = record +0x13, the piece\'s pigment (READ 0x2f854c); `rar` = rarity; '
-                 '`relic` = record +6 & 0xc0, the relic armour templates. Names: LMD <Slot>Name at the record '
+                 '`relic` = record +6 & 0xc0, the relic armour templates. `unused` = a converted model no record or inner wear uses (named *Model NNN, id 10000 + the model). Names: LMD <Slot>Name at the record '
                  'index. Records named DUMMY and the (None) record 0 are left out.',
         'inner': 'models drawn for an empty chest / arms / legs slot by the Clothing choice (0x2f4108 falls back to '
                  'u16 tables 0xf3fc8c / 0xf3fc98 / 0xf3fca4, six entries, indexed by the character\'s inner-wear '

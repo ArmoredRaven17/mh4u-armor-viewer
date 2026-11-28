@@ -28,11 +28,11 @@ sys.path.insert(0, HERE)
 import reduce_keys
 from mtlib import glb_read, strip_to_animation, clip_list
 
-EXTRACT = r'C:\MH4U-Extract'
+EXTRACT = r'F:\Monster Hunter Extractions\MH4U-Extract'
 sys.path.insert(0, os.path.join(EXTRACT, 'tools'))
 import arc4
 
-TOOL = r'C:\MHGU-Extract\tools\reviltoolset\revil_toolset.exe'     # run read-only
+TOOL = r'F:\Monster Hunter Extractions\MHGU-Extract\tools\reviltoolset\revil_toolset.exe'     # run read-only
 CONV = os.path.join(EXTRACT, 'conv')
 MOT = os.path.join(CONV, 'mot')
 DOCS = os.path.join(os.path.dirname(HERE), 'docs')

@@ -26,9 +26,9 @@ MHGU differs (184 positions, texel i + 2, default 183): its own picker, read the
 """
 import json, os, shutil, subprocess
 
-EXTRACT = r'C:\MH4U-Extract'
+EXTRACT = r'F:\Monster Hunter Extractions\MH4U-Extract'
 TEX = os.path.join(EXTRACT, 'arcx', 'eng', 'data', 'core_title', 'lyt', 'demo', 'texture', 'demo_hadairo_BM_HQ_NOMIP.241f5deb')
-TOOL = r'C:\MHGU-Extract\tools\reviltoolset\revil_toolset.exe'     # run read-only
+TOOL = r'F:\Monster Hunter Extractions\MHGU-Extract\tools\reviltoolset\revil_toolset.exe'     # run read-only
 WORK = os.path.join(EXTRACT, 'conv', 'gui')
 POSITIONS, WIDTH, U1, ROW = 240, 240.0, 189 / 256, 4    # 0x22c404 mode 2; ui800_sprite_002
 

@@ -23,7 +23,7 @@ MFX v52 (LtUserShaderPackage.lfx): 'MFX\\0', u16 52, u16 99, u32 hash, u32 recor
 """
 import os, struct, zlib
 
-MFX_PATH = r'C:\MH4U-Extract\romfs\system\ltshader\LtShaderPackage.lfx'
+MFX_PATH = r'F:\Monster Hunter Extractions\MH4U-Extract\romfs\system\ltshader\LtShaderPackage.lfx'
 _REC = None
 
 

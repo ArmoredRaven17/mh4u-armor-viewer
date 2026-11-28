@@ -55,8 +55,8 @@ from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_CODE
 from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_C1_C0_2, UC_ARM_REG_FPEXC
 
 PROFILES = {
-    'mh4u': {'exe': r'C:\MH4U-Extract\exefs\code.decompressed.bin',
-             'lfx': r'C:\MH4U-Extract\romfs\system\ltshader\LtShaderPackage.lfx',
+    'mh4u': {'exe': r'F:\Monster Hunter Extractions\MH4U-Extract\exefs\code.decompressed.bin',
+             'lfx': r'F:\Monster Hunter Extractions\MH4U-Extract\romfs\system\ltshader\LtShaderPackage.lfx',
              'base': 0x100000, 'apply': 0x62a900, 'find_cb': 0xcfafa4, 'find_tex': 0xcfae80, 'clamp': 0x10e62d0,
              'frag_off': 0x70, 'cols_off': 0xf4},
 }

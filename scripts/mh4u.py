@@ -4,7 +4,7 @@ r"""MH4U's executable, text and equipment tables, read the way the game reads th
     python scripts/mh4u.py head 1 2 3       # dump armour records
 
 The equipment tables are the MH4U Collection Tracker's decode (its scripts/build_data.py, notes in
-C:\MH4U-Extract\notes\weapons.md); this module reads the same records for the model side.
+F:\Monster Hunter Extractions\MH4U-Extract\notes\weapons.md); this module reads the same records for the model side.
 
 ARMOUR (item types 1-5 = chest, arms, waist, legs, head): 0x28-byte records at [0xf588d8 + 4 * type]
 (READ 0x2f5724), count u32 [0xf3fc38 + 4 * type]; names: LMD <Slot>Name at the record index.
@@ -15,7 +15,7 @@ WEAPONS (item types 7-20): melee [0xf5884c + 4 * type] 0x18-byte records, gunner
 """
 import os, struct, sys
 
-EXTRACT = r'C:\MH4U-Extract'
+EXTRACT = r'F:\Monster Hunter Extractions\MH4U-Extract'
 CODE = open(os.path.join(EXTRACT, 'exefs', 'code.decompressed.bin'), 'rb').read()
 BASE = 0x100000          # .text 0x100000, .rodata 0xded000, .data 0xec0000; file offset = VA - BASE
 MSG = os.path.join(EXTRACT, 'arcx', 'eng', 'data', 'core_common', 'eng', 'msg')

@@ -43,11 +43,11 @@ import glob, json, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mrl, tev_apply, lut_gen, sdl_lights
 
-CONV = r'C:\MH4U-Extract\conv'
-CHAR_MAKE = r'C:\MH4U-Extract\arcx\eng\data\core_title\player\char_make-f.4c0db839'
+CONV = r'F:\Monster Hunter Extractions\MH4U-Extract\conv'
+CHAR_MAKE = r'F:\Monster Hunter Extractions\MH4U-Extract\arcx\eng\data\core_title\player\char_make-f.4c0db839'
 MATERIAL_STD = 0x5fb0ebe4
 CB_WORD = None
-GLOW = r'C:\MH4U-Extract\arcx\loc\data\pl_base_0\weapon\common\gaxe_sld_%s.2749c8a8'
+GLOW = r'F:\Monster Hunter Extractions\MH4U-Extract\arcx\loc\data\pl_base_0\weapon\common\gaxe_sld_%s.2749c8a8'
 EMISSION, REFLECT = 0, 12          # CBMaterialStd float offsets the clips write
 SKIPPED = {}                       # the other tracks (not read): (CB word, kind, float offset) -> count
 CLIP_REFS = ('w/gaxe/',)           # whose clips are taken: the Charge Blade's (the rest of material animation waits)

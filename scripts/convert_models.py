@@ -21,12 +21,12 @@ Outputs: <EXTRACT>\conv\{player,weapon}\<dir>\<stem>.glb + .mod/.mrl, conv\tex\*
 """
 import argparse, collections, glob, json, os, re, struct, subprocess, sys
 
-EXTRACT = r'C:\MH4U-Extract'
+EXTRACT = r'F:\Monster Hunter Extractions\MH4U-Extract'
 sys.path.insert(0, os.path.join(EXTRACT, 'tools'))
 import arc4
 
 CONV = os.path.join(EXTRACT, 'conv')
-TOOL = r'C:\MHGU-Extract\tools\reviltoolset\revil_toolset.exe'   # run read-only
+TOOL = r'F:\Monster Hunter Extractions\MHGU-Extract\tools\reviltoolset\revil_toolset.exe'   # run read-only
 T_MOD, T_MRL, T_TEX = 0x58a15856, 0x2749c8a8, 0x241f5deb
 PLAYER_ARC = re.compile(r'^pl_([fm])_(helm|body|arm|wst|leg|face|hair)(\d{3})\.arc$')
 WEAPON_ARC = re.compile(r'^pl_(two|swo|one|sou|ham|hue|lan|gun|axe|gaxe|rod|mus|lbg|hbg|bow)(\d{3})\.arc$')

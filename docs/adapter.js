@@ -40,9 +40,11 @@ export function armorOptions(slot, type){
   for (const r of app.DATA.armor[slot]){
     if (r.wear.indexOf(g) < 0) continue;
     const k = r[g] + ':' + r.pig;
-    if (!groups.has(k)) groups.set(k, { id: r.id, model: r[g], rare: r.rar, ids: [], names: [] });
+    if (!groups.has(k)) groups.set(k, { id: r.id, model: r[g], rare: r.rar, ids: [], names: [], relic: true,
+                                        unused: !!r.unused });
     const e = groups.get(k);
     e.ids.push(r.id);
+    if (!r.relic) e.relic = false;
     // the name and the Type filter count the pieces of that type only. A helm's type is its SET's (armor.json `ht`,
     // build_armor.py helm_types): the game lets nearly every helm be worn by both, so its wear bits say 'bg'; with
     // Settings -> Equipment's "Treat Head Armors as Blademaster/Gunner" the panel asks for 'all' and the game's rule stands
@@ -54,12 +56,21 @@ export function armorOptions(slot, type){
   for (const e of groups.values()){
     if (!e.names.length) continue;                 // no piece of this type in it
     if (!app.DATA.pieces[g + '/' + g + '_' + slot + pad3(e.model)]) continue;
-    out.push({ value: String(e.id), label: e.names.join(' / '), model: e.model, ids: e.ids, rare: e.rare,
-               group: 'Rarity ' + e.rare });
+    // RELIC ARMOUR (record +6 & 0xc0, the game's relic test 0x2f3d34; armor.json `relic`): an appraised relic piece
+    // points at one of these template records, which mostly carry an older game's set (Lagiacrus, Gore, the MH1-style
+    // Hunter's ...) under that set's own name. An item that only relic templates use -- a relic-only look, such as the
+    // relic Hunter's Mail on model 251 beside the forged one on model 8 -- is marked and listed in its own Relic group,
+    // so it is not mistaken for the forged piece of the same name.
+    // NOT USED IN GAME (armor.json `unused`, build_armor.py): a model on the cart no record draws, named '*Model NNN'
+    // (Raven, 2026-11-28: "mark armors not used in game with a * in their name so I can look at them"), in an Unused group
+    const rank = e.unused ? 2 : e.relic ? 1 : 0;
+    out.push({ value: String(e.id), label: e.names.join(' / ') + (e.relic && !e.unused ? ' (Relic)' : ''), model: e.model,
+               ids: e.ids, rare: e.rare, rank, group: e.unused ? 'Unused' : e.relic ? 'Relic' : 'Rarity ' + e.rare });
   }
   // One group per rarity, ascending, the game's table order kept inside each (a stable sort): 4U's armour table runs
-  // set by set (178 rarity changes in the Head list), so breaking on every change would head every few rows.
-  return out.sort((a, b) => a.rare - b.rare);
+  // set by set (178 rarity changes in the Head list), so breaking on every change would head every few rows. The Relic
+  // group, then the Unused one, come last.
+  return out.sort((a, b) => (a.rank - b.rank) || (a.rare - b.rare));
 }
 export function armorSpecials(){ return []; }
 // the item a record id belongs to, for a slot holding a record that is not an item's first (an older save, or a record

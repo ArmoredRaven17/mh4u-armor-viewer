@@ -16,7 +16,7 @@ import struct
 from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_CODE, UC_HOOK_MEM_WRITE, UcError
 from unicorn.arm_const import UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_FPEXC, UC_ARM_REG_C1_C0_2
 
-CODE = open(r'C:\MH4U-Extract\exefs\code.decompressed.bin', 'rb').read()
+CODE = open(r'F:\Monster Hunter Extractions\MH4U-Extract\exefs\code.decompressed.bin', 'rb').read()
 BASE = 0x100000
 MEM_END = 0x01200000                      # the image ends near 0x10f0000; .bss runs past it
 STACK, STACK_SIZE = 0x0f000000, 0x100000

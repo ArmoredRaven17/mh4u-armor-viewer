@@ -26,7 +26,7 @@ import struct, sys
 from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM
 from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_C1_C0_2, UC_ARM_REG_FPEXC
 
-CFG = {'exe': r'C:\MH4U-Extract\exefs\code.decompressed.bin', 'gen': 0xbe7388, 'base': 0x100000}   # MH4U
+CFG = {'exe': r'F:\Monster Hunter Extractions\MH4U-Extract\exefs\code.decompressed.bin', 'gen': 0xbe7388, 'base': 0x100000}   # MH4U
 _uc = None
 
 

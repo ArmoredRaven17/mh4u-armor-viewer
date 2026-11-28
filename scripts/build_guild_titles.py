@@ -28,7 +28,7 @@ import json, os, struct
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(os.path.dirname(HERE), 'docs')
-SRC = os.path.join(r'C:\MH4U-Extract', 'arcx', 'eng', 'data', 'core_lobby', 'eng', 'msg', 'lobby',
+SRC = os.path.join(r'F:\Monster Hunter Extractions\MH4U-Extract', 'arcx', 'eng', 'data', 'core_lobby', 'eng', 'msg', 'lobby',
                    'GuildCard_eng.62440501')
 WORDS = (743, 1668)          # inclusive message ids
 JOINS = (1670, 1769)
@@ -60,7 +60,7 @@ def messages(path):
     return out
 
 
-EXE = r'C:\MH4U-Extract\exefs\code.decompressed.bin'
+EXE = r'F:\Monster Hunter Extractions\MH4U-Extract\exefs\code.decompressed.bin'
 REQ_CHAIN, TEXT_SET = 0xa53204, 0x298430
 MENU_ORDER, MENU_COUNT = 0xeda8d0, 927           # u32 title ids, the title menu's order
 TITLE_PAGE = 8                                    # the menu's entries to a page (0xa52d0c: index >> 3, index & 7)

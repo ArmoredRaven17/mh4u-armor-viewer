@@ -30,8 +30,8 @@ import lmt_fix
 import weapon_state as WS
 from mtlib import glb_read, strip_to_animation, clip_list
 
-EXTRACT = r'C:\MH4U-Extract'
-TOOL = r'C:\MHGU-Extract\tools\reviltoolset\revil_toolset.exe'
+EXTRACT = r'F:\Monster Hunter Extractions\MH4U-Extract'
+TOOL = r'F:\Monster Hunter Extractions\MHGU-Extract\tools\reviltoolset\revil_toolset.exe'
 CONV = os.path.join(EXTRACT, 'conv')
 WMOT, HMOT, EV = os.path.join(CONV, 'wmot'), os.path.join(CONV, 'mot'), os.path.join(CONV, 'ev')
 DOCS = os.path.join(os.path.dirname(HERE), 'docs')
